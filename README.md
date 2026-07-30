@@ -73,6 +73,8 @@ Uses an LLM to classify emails into categories such as:
 
 Publishes: `classification.completed`
 
+Owns its own database (the classification prompt template), so it can evolve independently — including, eventually, moving into its own repository — without depending on the Automation Service for its configuration. Changes made through its `PUT /prompt-template` endpoint are persisted and also published as `settings.updated` (scope `prompt_templates`), so every running instance refreshes its cache without a restart.
+
 ### Projection State Service
 
 The Projection Service is responsible for maintaining the current state of every conversation.
@@ -102,7 +104,7 @@ Publishes: `draft.requested`
 
 ### Automation Service
 
-Responsible for managing configurable business rules, e.g. Auto Reply, Business Hours, Approval Required, LLM Provider, Prompt Templates, Daily Limits.
+Responsible only for the rules that decide whether an email gets sent, not what gets said: Auto Reply, Business Hours, Approval Required, LLM Provider, Daily Limits. (Classification prompt templates live in the Interest Classification service itself — see above.)
 
 Whenever settings change, it publishes `settings.updated`, allowing every Rules Engine instance to refresh its cache without restarting.
 

@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-revreply}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-revreply}
-      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_MULTIPLE_DATABASES:-gmail_integration,projection_state,draft_generator,automation_service,failure_management}
+      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_MULTIPLE_DATABASES:-gmail_integration,interest_classification,projection_state,draft_generator,automation_service,failure_management}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/postgres/init-multiple-dbs.sh:/docker-entrypoint-initdb.d/init-multiple-dbs.sh
@@ -59,12 +59,15 @@ services:
       context: .
       dockerfile: backend/services/interest-classification/Dockerfile
     environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-revreply}:${POSTGRES_PASSWORD:-revreply}@postgres:5432/interest_classification
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
       LLM_PROVIDER: ${LLM_PROVIDER:-mock}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     ports:
       - "8002:8000"
     depends_on:
+      postgres:
+        condition: service_healthy
       kafka:
         condition: service_healthy
 
@@ -156,6 +159,7 @@ services:
       AUTOMATION_SERVICE_URL: http://automation-service:8000
       GMAIL_INTEGRATION_URL: http://gmail-integration:8000
       FAILURE_MANAGEMENT_URL: http://failure-management:8000
+      INTEREST_CLASSIFICATION_URL: http://interest-classification:8000
     ports:
       - "8000:8000"
     depends_on:

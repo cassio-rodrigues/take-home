@@ -9,7 +9,10 @@ from eventing.dlq import consume_with_dlq
 from eventing.producer import EventProducer
 from fastapi import FastAPI
 
+from . import cache
+from .api.routes import router
 from .config import settings
+from .db import Base, engine
 from .kafka_handlers import classify_and_publish, handle_settings_updated
 
 logging.basicConfig(level=logging.INFO)
@@ -17,6 +20,9 @@ logging.basicConfig(level=logging.INFO)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    Base.metadata.create_all(engine)
+    cache.seed_from_db()
+
     producer = EventProducer(settings.kafka_bootstrap_servers)
     await producer.start()
     app.state.producer = producer
@@ -50,8 +56,4 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Interest Classification Service", lifespan=lifespan)
-
-
-@app.get("/health")
-def health() -> dict:
-    return {"status": "ok"}
+app.include_router(router)

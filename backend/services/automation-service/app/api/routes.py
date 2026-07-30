@@ -28,7 +28,6 @@ def _serialize(s: AutomationSettings) -> dict:
         "business_hours": s.business_hours,
         "daily_limit": s.daily_limit,
         "llm_provider": s.llm_provider,
-        "prompt_templates": s.prompt_templates,
         "updated_at": s.updated_at.isoformat() if s.updated_at else None,
     }
 
@@ -39,7 +38,6 @@ class UpdateSettingsRequest(BaseModel):
     business_hours: dict | None = None
     daily_limit: int | None = None
     llm_provider: str | None = None
-    prompt_templates: dict | None = None
 
 
 @router.get("/health")
@@ -75,8 +73,5 @@ async def update_settings(payload: UpdateSettingsRequest, request: Request) -> d
         },
     )
     await producer.publish(Topic.SETTINGS_UPDATED, event_type="settings.updated", payload=automation_event)
-
-    prompt_templates_event = SettingsUpdated(scope="prompt_templates", settings=serialized["prompt_templates"])
-    await producer.publish(Topic.SETTINGS_UPDATED, event_type="settings.updated", payload=prompt_templates_event)
 
     return serialized

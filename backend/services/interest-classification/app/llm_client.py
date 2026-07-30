@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import logging
 from abc import ABC, abstractmethod
+
+logger = logging.getLogger(__name__)
 
 
 class LLMClient(ABC):
@@ -18,6 +21,9 @@ _KEYWORD_RULES: list[tuple[str, tuple[str, ...]]] = [
 
 class MockLLMClient(LLMClient):
     def classify(self, subject: str, body: str, prompt_template: str | None = None) -> tuple[str, float]:
+        if prompt_template:
+            logger.warning("MockLLMClient ignores prompt_template; classification always uses keyword rules")
+
         text = f"{subject or ''} {body or ''}"
         if "FORCE_FAIL" in text:
             raise RuntimeError("mock LLM provider error (forced for DLQ demo)")

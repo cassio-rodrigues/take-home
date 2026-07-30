@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     automation_service_url: str = "http://localhost:8006"
     gmail_integration_url: str = "http://localhost:8001"
     failure_management_url: str = "http://localhost:8007"
+    interest_classification_url: str = "http://localhost:8002"
 
 
 settings = Settings()

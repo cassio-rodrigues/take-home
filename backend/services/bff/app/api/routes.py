@@ -33,7 +33,10 @@ class UpdateSettingsRequest(BaseModel):
     business_hours: dict | None = None
     daily_limit: int | None = None
     llm_provider: str | None = None
-    prompt_templates: dict | None = None
+
+
+class UpdatePromptTemplateRequest(BaseModel):
+    classification: str
 
 
 @router.get("/health")
@@ -95,6 +98,21 @@ async def update_settings(payload: UpdateSettingsRequest, request: Request):
         "PUT",
         f"{settings.automation_service_url}/settings",
         json=payload.model_dump(exclude_unset=True),
+    )
+
+
+@router.get("/classification/prompt-template", dependencies=[Depends(require_auth)])
+async def get_prompt_template(request: Request):
+    return await _proxy(request, "GET", f"{settings.interest_classification_url}/prompt-template")
+
+
+@router.put("/classification/prompt-template", dependencies=[Depends(require_auth)])
+async def update_prompt_template(payload: UpdatePromptTemplateRequest, request: Request):
+    return await _proxy(
+        request,
+        "PUT",
+        f"{settings.interest_classification_url}/prompt-template",
+        json=payload.model_dump(),
     )
 
 
